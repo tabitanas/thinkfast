@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Think Fast! — a challenge for you</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .challenge { text-align: center; padding: 48px 20px; max-width: 520px; margin: 0 auto; }
+  .challenge h1 { margin-bottom: 8px; }
+  .big { font-size: 1.25rem; margin: 18px 0 28px; }
+  .open { display: inline-block; padding: 14px 28px; border-radius: 14px; background: #b8913f;
+          color: #1a1608; font-weight: 700; text-decoration: none; font-size: 1.1rem; }
+  .small { margin-top: 28px; opacity: .75; font-size: .95rem; }
+</style>
+</head>
+<body>
+<main class="challenge">
+  <h1>Think Fast!</h1>
+  <p class="big" id="line">A friend sent you a memory challenge.</p>
+  <a class="open" id="open" href="index.html">Play the challenge</a>
+  <p class="small">The button opens the game on an iPhone, iPad or Mac that has it installed.<br>
+     Don't have it yet? <a href="index.html">Get Think Fast!</a></p>
+</main>
+<script>
+  // The link carries the whole challenge after the #: the pattern as a
+  // base-36 number, a dash, and the time in tenths of a second.
+  (function () {
+    var code = (location.hash || "").slice(1).toLowerCase();
+    if (!/^[0-9a-z]{1,10}-[0-9a-z]{1,4}$/.test(code)) return;
+    var parts = code.split("-");
+    var tenths = parseInt(parts[1], 36);
+    var value = 0n, tiles = 0;
+    for (var i = 0; i < parts[0].length; i++) value = value * 36n + BigInt(parseInt(parts[0][i], 36));
+    for (var j = 0; j < 16; j++) { if (value % 7n !== 0n) tiles++; value /= 7n; }
+    if (!tiles || !tenths) return;
+    document.getElementById("line").textContent =
+      "Your friend rebuilt " + tiles + " tiles from memory in " + (tenths / 10).toFixed(1) + " s. Can you beat it?";
+    document.getElementById("open").href = "thinkfast://c/" + code;
+  })();
+</script>
+</body>
+</html>

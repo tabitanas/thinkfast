@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Think Fast! — a duel for you</title>
+<meta property="og:title" content="Think Fast! — a duel for you">
+<meta property="og:description" content="Five memory patterns. The same five your friend played. Who's faster, round by round?">
+<link rel="stylesheet" href="style.css">
+<style>
+  .challenge { text-align: center; padding: 48px 20px; max-width: 520px; margin: 0 auto; }
+  .challenge h1 { margin-bottom: 8px; }
+  .big { font-size: 1.25rem; margin: 18px 0 10px; }
+  .score { font-weight: 700; color: #b8913f; margin: 0 0 28px; }
+  .open { display: inline-block; padding: 14px 28px; border-radius: 14px; background: #b8913f;
+          color: #1a1608; font-weight: 700; text-decoration: none; font-size: 1.1rem; }
+  .small { margin-top: 28px; opacity: .75; font-size: .95rem; }
+</style>
+</head>
+<body>
+<main class="challenge">
+  <h1>Think Fast!</h1>
+  <p class="big" id="line">A friend challenges you to a duel.</p>
+  <p class="score" id="score">Five patterns, the same five they played. Fastest right answer takes each round.</p>
+  <a class="open" id="open" href="index.html">Play the duel</a>
+  <p class="small">The button opens the game on an iPhone, iPad or Mac that has it installed.<br>
+     Don't have it yet? <a href="index.html">Get Think Fast!</a> and open this link again.</p>
+</main>
+<script>
+  // The link carries the whole duel after the #, in the format of
+  // DuelChallenge.swift: base64url of a scrambled byte string holding a
+  // version, the rounds (pattern, right or wrong, time) and the sender's name.
+  (function () {
+    var code = (location.hash || "").slice(1);
+    if (!/^[A-Za-z0-9_-]{8,200}$/.test(code)) return;
+    var b64 = code.replace(/-/g, "+").replace(/_/g, "/");
+    while (b64.length % 4) b64 += "=";
+    var raw;
+    try { raw = atob(b64); } catch (e) { return; }
+    var bytes = [], x = 0x7F4A7C15;
+    for (var i = 0; i < raw.length; i++) {
+      x = (Math.imul(x, 1103515245) + 12345) >>> 0;
+      bytes.push((raw.charCodeAt(i) ^ (x >>> 16)) & 0xFF);
+    }
+    if (bytes.length < 4 || bytes[0] !== 1) return;
+    var check = 0x5A;
+    for (var j = 0; j < bytes.length - 1; j++) check = (Math.imul(check, 31) + bytes[j]) & 0xFF;
+    if (check !== bytes[bytes.length - 1]) return;
+    var count = bytes[1];
+    if (count < 1 || count > 5) return;
+    var at = 2, right = 0;
+    for (var r = 0; r < count; r++) {
+      if (at + 8 > bytes.length) return;
+      if (bytes[at + 7] & 0x80) right++;
+      at += 8;
+    }
+    var length = bytes[at];
+    if (length > 24 || at + 1 + length + 1 !== bytes.length) return;
+    var name = "";
+    try {
+      name = decodeURIComponent(bytes.slice(at + 1, at + 1 + length)
+        .map(function (b) { return "%" + ("0" + b.toString(16)).slice(-2); }).join(""));
+    } catch (e) { name = ""; }
+    var who = name || "A friend";
+    document.getElementById("line").textContent = who + " challenges you to a Think Fast! duel.";
+    document.getElementById("score").textContent = who + " got " + right + " of " + count +
+      " patterns right. Play the same " + (count === 5 ? "five" : count) + " and see who's faster, round by round.";
+    document.getElementById("open").href = "thinkfast://d/" + code;
+  })();
+</script>
+</body>
+</html>
