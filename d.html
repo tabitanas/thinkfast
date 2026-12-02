@@ -22,9 +22,9 @@
   <h1>Think Fast!</h1>
   <p class="big" id="line">A friend challenges you to a duel.</p>
   <p class="score" id="score">Five patterns, the same five they played. Fastest right answer takes each round.</p>
-  <a class="open" id="open" href="index.html">Play the duel</a>
-  <p class="small">The button opens the game on an iPhone, iPad or Mac that has it installed.<br>
-     Don't have it yet? <a href="index.html">Get Think Fast!</a> and open this link again.</p>
+  <a class="open" id="open" href="https://apps.apple.com/app/id6835639881">Play the duel</a>
+  <p class="small">The button opens the game on an iPhone, iPad or Mac that has it, or the App Store if it isn't installed yet.<br>
+     Don't have it yet? <a href="https://apps.apple.com/app/id6835639881">Get Think Fast! on the App Store</a> and open this link again.</p>
 </main>
 <script>
   // The link carries the whole duel after the #, in the format of
@@ -67,6 +67,16 @@
       " patterns right. Play the same " + (count === 5 ? "five" : count) + " and see who's faster, round by round.";
     document.getElementById("open").href = "thinkfast://d/" + code;
   })();
+
+  // Round 91: without the game installed, the button would do nothing;
+  // if the page is still showing a moment after the tap, go to the App Store.
+  document.getElementById("open").addEventListener("click", function (e) {
+    var href = this.getAttribute("href");
+    if (href.indexOf("thinkfast://") !== 0) return;
+    var left = false;
+    document.addEventListener("visibilitychange", function () { if (document.hidden) left = true; });
+    setTimeout(function () { if (!left && !document.hidden) location.href = "https://apps.apple.com/app/id6835639881"; }, 1600);
+  });
 </script>
 </body>
 </html>

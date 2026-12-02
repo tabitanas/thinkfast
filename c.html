@@ -18,9 +18,9 @@
 <main class="challenge">
   <h1>Think Fast!</h1>
   <p class="big" id="line">A friend sent you a memory challenge.</p>
-  <a class="open" id="open" href="index.html">Play the challenge</a>
-  <p class="small">The button opens the game on an iPhone, iPad or Mac that has it installed.<br>
-     Don't have it yet? <a href="index.html">Get Think Fast!</a></p>
+  <a class="open" id="open" href="https://apps.apple.com/app/id6835639881">Play the challenge</a>
+  <p class="small">The button opens the game on an iPhone, iPad or Mac that has it, or the App Store if it isn't installed yet.<br>
+     Don't have it yet? <a href="https://apps.apple.com/app/id6835639881">Get Think Fast! on the App Store</a></p>
 </main>
 <script>
   // The link carries the whole challenge after the #: the pattern as a
@@ -38,6 +38,16 @@
       "Your friend rebuilt " + tiles + " tiles from memory in " + (tenths / 10).toFixed(1) + " s. Can you beat it?";
     document.getElementById("open").href = "thinkfast://c/" + code;
   })();
+
+  // Round 91: without the game installed, the button would do nothing;
+  // if the page is still showing a moment after the tap, go to the App Store.
+  document.getElementById("open").addEventListener("click", function (e) {
+    var href = this.getAttribute("href");
+    if (href.indexOf("thinkfast://") !== 0) return;
+    var left = false;
+    document.addEventListener("visibilitychange", function () { if (document.hidden) left = true; });
+    setTimeout(function () { if (!left && !document.hidden) location.href = "https://apps.apple.com/app/id6835639881"; }, 1600);
+  });
 </script>
 </body>
 </html>
